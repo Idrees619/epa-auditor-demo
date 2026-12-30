@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EPA — Electrical Project Auditor</title>
+<meta name="description" content="EPA deterministically audits electrical project documents and finds cross-document contradictions before handover, with evidence for every finding.">
+<style>
+:root{--bg:#0b1220;--panel:#121c2e;--panel2:#16233a;--text:#e8eef7;--muted:#9fb0c7;--accent:#f5b301;--red:#ff6b6b;--green:#37d99a;--border:#263650}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+a{color:var(--accent)}header,main,footer{max-width:1080px;margin:0 auto;padding:24px}
+header{padding-top:56px}.eyebrow{color:var(--accent);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:13px}
+h1{font-size:clamp(34px,6vw,58px);line-height:1.05;margin:12px 0}h2{margin-top:44px;font-size:28px}
+.lede{font-size:19px;color:var(--muted);max-width:780px}
+.banner{border:1px solid var(--accent);background:#2a2103;color:#ffe08a;border-radius:12px;padding:14px 18px;margin:24px 0;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin:24px 0}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:20px}
+.kpi{font-size:38px;font-weight:800}.label{color:var(--muted)}
+button{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:9px 16px;cursor:pointer;font:inherit}
+button.active,button:hover{border-color:var(--accent);color:var(--accent)}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+th,td{padding:14px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}th{color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.08em}
+tr.finding{cursor:pointer}tr.finding:hover,tr.finding.selected{background:var(--panel2)}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700}.conflict{background:#3a1414;color:var(--red)}.ok{background:#0d2b1f;color:var(--green)}
+#evidence{background:var(--panel);border:1px solid var(--accent);border-radius:16px;padding:20px;margin-top:18px}
+code{background:#0a0f1a;padding:2px 6px;border-radius:6px;color:#ffd75e}
+ul{color:var(--muted)}footer{color:var(--muted);border-top:1px solid var(--border);margin-top:48px}
+@media(max-width:640px){th:nth-child(3),td:nth-child(3){display:none}}
+</style>
+</head>
+<body>
+<header>
+<div class="eyebrow">EPA · Electrical Project Auditor</div>
+<h1>Find electrical document contradictions before handover.</h1>
+<p class="lede">EPA reads a project's electrical documents together — equipment schedules, load lists, cable schedules, datasheets and drawings — and deterministically compares the same equipment across every source. Every finding carries its evidence: document, location, and both values.</p>
+<div class="banner">Synthetic demo — Harbor North sample project. Do not upload real project documents here; uploads are disabled in this demo.</div>
+<div class="grid">
+<div class="card"><div class="kpi">5</div><div class="label">documents audited</div></div>
+<div class="card"><div class="kpi">6</div><div class="label">linked equipment groups</div></div>
+<div class="card"><div class="kpi">16</div><div class="label">comparisons executed</div></div>
+<div class="card"><div class="kpi" style="color:var(--red)">3</div><div class="label">conflicts found</div></div>
+</div>
+</header>
+<main>
+<h2>Audit findings — Harbor North (synthetic)</h2>
+<p>
+<button class="filter active" data-filter="all">All findings</button>
+<button class="filter" data-filter="conflict">Conflicts</button>
+<button id="rerun">Re-run audit</button>
+<span id="runStatus" class="label"></span>
+</p>
+<table aria-label="Audit findings">
+<thead><tr><th>Equipment</th><th>Property</th><th>Sources compared</th><th>Values</th><th>Status</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+<div id="evidence" aria-live="polite"></div>
+
+<h2>Why deterministic?</h2>
+<ul>
+<li><strong>Every cell checked:</strong> EPA compares all linked values across all documents — it does not sample or summarise.</li>
+<li><strong>Same input, same result:</strong> re-running the audit reproduces identical findings with stable IDs.</li>
+<li><strong>Evidence, not opinion:</strong> each conflict cites the document and exact location of both values.</li>
+<li><strong>Coverage is explicit:</strong> comparisons executed and data excluded are reported, so silence is never mistaken for a pass.</li>
+<li><strong>Unit-aware:</strong> 1 MVA and 1000 kVA are recognised as equal — no false alarm.</li>
+</ul>
+
+<h2>Scope and limits</h2>
+<ul>
+<li>This demo uses synthetic data only and accepts no uploads.</li>
+<li>EPA reports document contradictions; it does not certify design safety or code compliance, and it does not decide which value is correct.</li>
+<li>Validation so far is on synthetic projects; field accuracy requires testing on real, anonymised project documents with engineer review.</li>
+</ul>
+</main>
+<footer>EPA — Electrical Project Auditor · Synthetic demonstration · Built by Edris Shamsulhaq</footer>
+<script>
+const findings=[
+ {tag:"CB-13",property:"Breaking capacity (Icu)",sources:"Breaker schedule vs vendor datasheet",a:"25 kA",b:"36 kA",status:"conflict",
+  evidence:"CB-13 is specified with Icu 25 kA in the breaker schedule and 36 kA in the vendor datasheet. One of the two documents is wrong; procurement or protection coordination based on the lower value may be unsafe or non-compliant."},
+ {tag:"M-102",property:"Motor rating",sources:"Load list vs motor datasheet",a:"30 kW",b:"37 kW",status:"conflict",
+  evidence:"M-102 appears as 30 kW in the load list and 37 kW in its datasheet. Cable sizing, starter selection and load calculations differ depending on which value is used."},
+ {tag:"T-20",property:"Transformer secondary voltage",sources:"Equipment schedule vs transformer datasheet",a:"400 V",b:"415 V",status:"conflict",
+  evidence:"T-20 secondary voltage is 400 V in the equipment schedule and 415 V in the transformer datasheet. Downstream equipment voltage ratings and tap settings must be checked against the correct value."},
+ {tag:"T-02",property:"Transformer rating",sources:"Equipment schedule vs datasheet",a:"1 MVA",b:"1000 kVA",status:"ok",
+  evidence:"1 MVA and 1000 kVA are the same rating after unit normalisation. EPA correctly raises no finding."}
+];
+const rows=document.getElementById('rows'),ev=document.getElementById('evidence');
+function render(filter){
+ rows.innerHTML='';
+ findings.filter(f=>filter==='all'||f.status===filter).forEach((f,i)=>{
+  const tr=document.createElement('tr');tr.className='finding'+(i===0?' selected':'');
+  tr.innerHTML=`<td><code>${f.tag}</code></td><td>${f.property}</td><td>${f.sources}</td><td>${f.a} vs ${f.b}</td><td><span class="badge ${f.status}">${f.status==='conflict'?'Conflict':'Consistent'}</span></td>`;
+  tr.onclick=()=>{document.querySelectorAll('tr.finding').forEach(r=>r.classList.remove('selected'));tr.classList.add('selected');show(f);};
+  rows.appendChild(tr); if(i===0)show(f);
+ });
+}
+function show(f){ev.innerHTML=`<strong>${f.tag} — ${f.property}</strong><p>${f.evidence}</p><p class="label">Evidence: ${f.sources} · Values: ${f.a} vs ${f.b}</p>`;}
+document.querySelectorAll('.filter').forEach(b=>b.onclick=()=>{document.querySelectorAll('.filter').forEach(x=>x.classList.remove('active'));b.classList.add('active');render(b.dataset.filter);});
+let runs=0;
+document.getElementById('rerun').onclick=()=>{runs++;document.getElementById('runStatus').textContent=` Run #${runs} complete — identical result: 3 conflicts.`;render(document.querySelector('.filter.active').dataset.filter);};
+render('all');
+</script>
+</body>
+</html>
